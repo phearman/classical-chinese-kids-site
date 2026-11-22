@@ -1,8 +1,8 @@
 // 〈一聲「唯」〉動畫故事:本課的資料、道具與 AI 配音清單;播放器共用 shared/anim-player.js。
-import { animMeta, roles, scenes } from './anim-data.js?v=12c8d28';
-import { audio as audioFiles, audioMeta } from './audio/manifest.js?v=12c8d28';
-import { mountAnimation } from '../../shared/anim-player.js?v=12c8d28';
-import { luMapHTML } from '../../shared/lu-map.js?v=12c8d28';
+import { animMeta, roles, scenes } from './anim-data.js?v=568529c';
+import { audio as audioFiles, audioMeta } from './audio/manifest.js?v=568529c';
+import { mountAnimation } from '../../shared/anim-player.js?v=568529c';
+import { luMapHTML } from '../../shared/lu-map.js?v=568529c';
 
 // ---------------------------------------------------------------- 道具(程式繪製 SVG)
 const PROPS = {

@@ -1,11 +1,11 @@
 // 〈兒時記趣〉課文學習版:四段原文一句一頁(原文、點詞詞卡、白話),比喻、想一想、延伸閱讀、作者小檔案各自成頁。
 // 一屏版(比照第 4 課):上方段落籤可跳段;頁碼記在網址 #p1~#pN。
-import { lesson, glossary, study } from './data.js?v=12c8d28';
-import { renderMarked, escapeHTML } from '../../shared/terms.js?v=12c8d28';
-import { setupGlossary } from '../../shared/sheet.js?v=12c8d28';
-import { initPage } from '../../shared/page.js?v=12c8d28';
-import { createPaging, pagerHTML, sectionsHTML } from '../../shared/deck.js?v=12c8d28';
-import { characterURL } from '../../shared/assets.js?v=12c8d28';
+import { lesson, glossary, study } from './data.js?v=568529c';
+import { renderMarked, escapeHTML } from '../../shared/terms.js?v=568529c';
+import { setupGlossary } from '../../shared/sheet.js?v=568529c';
+import { initPage } from '../../shared/page.js?v=568529c';
+import { createPaging, pagerHTML, sectionsHTML } from '../../shared/deck.js?v=568529c';
+import { characterURL } from '../../shared/assets.js?v=568529c';
 
 initPage({ paged: true });
 const app = document.getElementById('app');
