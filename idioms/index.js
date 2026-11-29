@@ -1,12 +1,12 @@
-import { initPage } from '../shared/page.js?v=568529c';
-import { escapeHTML } from '../shared/terms.js?v=568529c';
-import { WORDS } from './words-data.js?v=568529c';
-import { COMICS } from './comics.js?v=568529c';
-import { STORIES } from './history.js?v=568529c';
-import { TOPIC_LABELS } from './categories.js?v=568529c';
-import { ZHUYIN } from './zhuyin.js?v=568529c';
-import { zhuyinHTML } from './comic-view.js?v=568529c';
-import { PAGE_SIZE, eraOf, idiomURL, filterWords, visibleWords, readFilterParams, filterSearch } from './list.js?v=568529c';
+import { initPage } from '../shared/page.js?v=8b409d2';
+import { escapeHTML } from '../shared/terms.js?v=8b409d2';
+import { WORDS } from './words-data.js?v=8b409d2';
+import { COMICS } from './comics.js?v=8b409d2';
+import { STORIES } from './history.js?v=8b409d2';
+import { TOPIC_LABELS } from './categories.js?v=8b409d2';
+import { ZHUYIN } from './zhuyin.js?v=8b409d2';
+import { zhuyinHTML } from './comic-view.js?v=8b409d2';
+import { PAGE_SIZE, eraOf, idiomURL, filterWords, visibleWords, readFilterParams, filterSearch } from './list.js?v=8b409d2';
 
 initPage();
 const app = document.getElementById('app');
