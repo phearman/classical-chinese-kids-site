@@ -1,2 +1,2 @@
 // 網站版本(由 scripts/publish.js 發佈時產生)
-export const version = { date: '2026-11-29', commit: '8b409d2' };
+export const version = { date: '2026-12-01', commit: 'cf90a43' };

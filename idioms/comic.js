@@ -1,9 +1,9 @@
-import { initPage } from '../shared/page.js?v=8b409d2';
-import { COMICS, comicBySlug } from './comics.js?v=8b409d2';
-import { idiomURL } from './list.js?v=8b409d2';
-import { WORDS } from './words-data.js?v=8b409d2';
-import { ZHUYIN, ZHUYIN_NOTES } from './zhuyin.js?v=8b409d2';
-import { missingComicHTML, comicNeighbors, comicBodyHTML } from './comic-view.js?v=8b409d2';
+import { initPage } from '../shared/page.js?v=cf90a43';
+import { COMICS, comicBySlug } from './comics.js?v=cf90a43';
+import { idiomURL } from './list.js?v=cf90a43';
+import { WORDS } from './words-data.js?v=cf90a43';
+import { ZHUYIN, ZHUYIN_NOTES } from './zhuyin.js?v=cf90a43';
+import { missingComicHTML, comicNeighbors, comicBodyHTML } from './comic-view.js?v=cf90a43';
 
 export const getComic = (id, comics = COMICS) => comicBySlug(id, comics);
 initPage();

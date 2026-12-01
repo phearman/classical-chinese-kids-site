@@ -1,6 +1,6 @@
-import { initPage } from '../shared/page.js?v=8b409d2';
-import { STORIES, storyBySlug } from './history.js?v=8b409d2';
-import { storyListHTML, storyBodyHTML, storyNeighbors, missingStoryHTML } from './story-view.js?v=8b409d2';
+import { initPage } from '../shared/page.js?v=cf90a43';
+import { STORIES, storyBySlug } from './history.js?v=cf90a43';
+import { storyListHTML, storyBodyHTML, storyNeighbors, missingStoryHTML } from './story-view.js?v=cf90a43';
 
 initPage();
 const app = document.getElementById('app');

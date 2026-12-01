@@ -1,9 +1,9 @@
-import { fableStoryPages, fableStoryNote } from './fable-data.js?v=8b409d2';
-import { escapeHTML } from '../../shared/terms.js?v=8b409d2';
-import { initPage } from '../../shared/page.js?v=8b409d2';
-import { mountStoryPager } from '../../shared/story-pager.js?v=8b409d2';
-import { FULL, place, backdrop } from '../../shared/fable-props.js?v=8b409d2';
-import { ROLES, imageURL } from '../../shared/figures.js?v=8b409d2';
+import { fableStoryPages, fableStoryNote } from './fable-data.js?v=cf90a43';
+import { escapeHTML } from '../../shared/terms.js?v=cf90a43';
+import { initPage } from '../../shared/page.js?v=cf90a43';
+import { mountStoryPager } from '../../shared/story-pager.js?v=cf90a43';
+import { FULL, place, backdrop } from '../../shared/fable-props.js?v=cf90a43';
+import { ROLES, imageURL } from '../../shared/figures.js?v=cf90a43';
 initPage({ paged: true });
 const app = document.querySelector('#app');
 const total = fableStoryPages.length;
