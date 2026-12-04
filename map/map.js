@@ -1,18 +1,18 @@
 // 文言文地圖(WY42-B2):照定案稿(docs/mockups/wy42/d-final.html)做的正式頁。
 // 資料:places.js(各則、地點、國別)、borders/(世界歷史疆界切片,Cliopatria CC BY 4.0)、world-base.js(Natural Earth 底圖)。
 // 標記:「AI 推算」=原文沒寫、AI 推算的年代或地點(含原文只寫國別、點標在該國都城的);地點推算的點加虛線圈。
-import { initPage } from '../shared/page.js?v=cf90a43';
-import { escapeHTML as esc } from '../shared/terms.js?v=cf90a43';
-import { ERAS, STATES, ITEMS, PLACE_BY_ID, placeOf, coordsOf, sliceFor, isGuessed } from './places.js?v=cf90a43';
-import { WORLD_BASE as B } from './world-base.js?v=cf90a43';
-import { twCards, checkOf } from './taiwan-world.js?v=cf90a43';
-import { eraCards, KINDS } from './era-cards.js?v=cf90a43';
-import { COMICS } from '../idioms/comics.js?v=cf90a43';
-import { ECHOES } from './echoes.js?v=cf90a43';
-import { comicBodyHTML } from '../idioms/comic-view.js?v=cf90a43';
-import { COUNTRIES, LATER, PH_LINKS } from './countries.js?v=cf90a43';
-import { POEMS } from './poems.js?v=cf90a43';
-import { FAMILIES, famsOfBld } from './families.js?v=cf90a43';
+import { initPage } from '../shared/page.js?v=77888cf';
+import { escapeHTML as esc } from '../shared/terms.js?v=77888cf';
+import { ERAS, STATES, ITEMS, PLACE_BY_ID, placeOf, coordsOf, sliceFor, isGuessed } from './places.js?v=77888cf';
+import { WORLD_BASE as B } from './world-base.js?v=77888cf';
+import { twCards, checkOf } from './taiwan-world.js?v=77888cf';
+import { eraCards, KINDS } from './era-cards.js?v=77888cf';
+import { COMICS } from '../idioms/comics.js?v=77888cf';
+import { ECHOES } from './echoes.js?v=77888cf';
+import { comicBodyHTML } from '../idioms/comic-view.js?v=77888cf';
+import { COUNTRIES, LATER, PH_LINKS } from './countries.js?v=77888cf';
+import { POEMS } from './poems.js?v=77888cf';
+import { FAMILIES, famsOfBld } from './families.js?v=77888cf';
 
 initPage({ paged: true });
 const app = document.getElementById('app');
@@ -434,6 +434,7 @@ let drawSeq = 0;
 async function drawMap() {
   if (root.classList.contains('fold-map')) return; // 地圖收合時不畫(WY80);展開時 ResizeObserver 會重畫,viewBox 不變所以回到原來的位置
   const seq = ++drawSeq;
+  closePick(); // 重畫(縮放、換年代、換圖層)後標記換新,小選單一律關掉(WY195)
   // 詩詞(WY52):選中時地圖移到包住詩裡各站的範圍(唐、元的全國視野太大,路線會看不清楚)
   // 只在剛選中時縮放一次(fitPoem);之後按 ⌂ 照舊回到這個年代的範圍
   if (st.fitPoem) { st.fitPoem = false; const s = st.item?.t === 'poem' ? stopsOf(st.item) : []; if (!st.view && s.length) st.view = routeView(s.map((q) => [q.name, ...q.at])); }
@@ -639,6 +640,7 @@ async function drawMap() {
       frag.append(el('text', { x: lx + fs * 0.5, y: y - fs * 0.15, class: 'm-tagt', 'font-size': fs.toFixed(1) }, q[0]));
     });
   }
+  closePick(); // 等資料的空檔裡又開了選單:標記要換新了,再關一次
   // 重畫前焦點還在地圖標記上才還原(打開卡片後地圖可能重畫不只一次;已 Tab 到別處或切走分頁就不搶回,Codex 審查)
   const fk = svg.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null, kb = fk !== null && fk === refocus;
   refocus = null;
@@ -792,6 +794,97 @@ $('m-in').addEventListener('click', () => zoom(1 / 1.5));
 box.addEventListener('dblclick', (e) => { if (e.target.closest('.cmap-tools, .cmap-layers')) return; const r = svg.getBoundingClientRect(); zoom(1 / 2, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }); // 雙擊/雙點放大(WY59)
 $('m-out').addEventListener('click', () => zoom(1.5));
 $('m-home').addEventListener('click', () => { st.view = st.route ? routeView(curCard().route) : null; drawMap(); });
+// ---------------------------------------------------------------- 標記重疊時的小選單(WY195)
+// 按下的地方疊著兩個以上的標記時,列出來讓讀者選;只有一個就照 act() 原來的處理。在 svg 的捕獲階段先攔,act() 與各標記自己的動作都不改。
+// 只管滑鼠與觸控:鍵盤停在哪個標記是明確的(每個標記都 Tab 得到),Enter、空白鍵照 act() 直接開焦點上的那一個(CPM 2026-12-01 裁 A)。
+// 疊不疊看「目前縮放下的螢幕」:按下那一點上的所有標記圖形,加上中心離按下點 NEAR_PX 以內的。
+// NEAR_PX(螢幕 CSS 像素):WY195 調查,故事點被蓋住的有六成座標相同,其餘相距 0~6px;圖形半徑 4px,相距超過 6px 的點得到自己的中心。
+const NEAR_PX = 6;
+let pickMenu = null, pickKey = null, direct = false, swallow = 0;
+const markOf = (k) => svg.querySelector(`[data-k="${CSS.escape(k)}"]`);
+const markCenter = (g) => { const r = [...g.querySelectorAll('circle, path')].filter((c) => !c.matches('.m-guess, .m-pulse')).pop().getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+// 同一個標記有好幾個圖形也只算一次;近的在前,一樣近的照年代清單的順序(建築、家族等不在清單裡的照畫的順序)
+// target:真正點到的標記,一律算進去(click 的座標會取整數,落在圖形邊緣時用座標找會漏掉它)
+function marksAt(x, y, target) {
+  const order = groupsOf(st.era).flatMap(([, a]) => a), all = [...svg.querySelectorAll('[data-k]')];
+  const hit = new Set(document.elementsFromPoint(x, y).filter((e) => svg.contains(e) && !e.matches('.m-pulse')).map((e) => e.closest('[data-k]')).filter(Boolean));
+  hit.add(target);
+  const rank = (g) => { const k = g.dataset.k, i = k.startsWith('i:') ? order.indexOf(ITEMS[+k.slice(2)]) : -1; return i < 0 ? order.length + all.indexOf(g) : i; };
+  return all.map((g) => { const [cx, cy] = markCenter(g); return { g, d: Math.hypot(cx - x, cy - y), r: rank(g) }; })
+    .filter((m) => hit.has(m.g) || m.d <= NEAR_PX)
+    .sort((a, b) => a.d - b.d || a.r - b.r).map((m) => m.g);
+}
+const markLabel = (g) => { const k = g.dataset.k, t = g.getAttribute('aria-label'), p = k.startsWith('i:') ? placeOf(ITEMS[+k.slice(2)]) : null; return p ? `${p.name}・${t}` : t; };
+function closePick(back = false) {
+  if (!pickMenu) return;
+  pickMenu.remove(); pickMenu = null;
+  if (back) markOf(pickKey)?.focus({ preventScroll: true });
+  pickKey = null;
+}
+// 選了一項:把點擊(或 Enter)送回那個標記,走它原來的處理;用鍵盤選的,卡片打開後焦點照 act() 的作法回到標記
+function choose(k, byKey) {
+  closePick();
+  const g = markOf(k); if (!g) return;
+  direct = true;
+  try {
+    if (byKey) { g.focus({ preventScroll: true }); g.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); } else g.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  } finally { direct = false; }
+}
+function openPick(list, x, y, from) {
+  closePick();
+  const b = box.getBoundingClientRect(), pad = 8, gap = 10, px = x - b.left, py = y - b.top, opened = performance.now();
+  const m = document.createElement('div');
+  m.className = 'cmap-pick'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', `這裡有 ${list.length} 個標記,選一個`);
+  for (const g of list) {
+    const i = document.createElement('button');
+    i.type = 'button'; i.setAttribute('role', 'menuitem'); i.dataset.pick = g.dataset.k; i.textContent = markLabel(g);
+    // 開啟那一下的連點(雙擊)落在選單上時不算選
+    i.addEventListener('click', (e) => { e.stopPropagation(); if (e.detail > 1 && performance.now() - opened < 700) return; choose(g.dataset.k, e.detail === 0); });
+    m.append(i);
+  }
+  for (const t of ['pointerdown', 'wheel', 'click']) m.addEventListener(t, (e) => e.stopPropagation());
+  // 地圖框很小、選單蓋住按下點時,雙擊的第二下會落在選單上:關掉選單,讓雙擊照舊放大
+  m.addEventListener('dblclick', (e) => { if (performance.now() - opened < 700) closePick(); else e.stopPropagation(); });
+  m.addEventListener('keydown', (e) => {
+    const items = [...m.children], n = items.indexOf(document.activeElement), to = { ArrowDown: n + 1, ArrowUp: n - 1, Home: 0, End: items.length - 1 }[e.key] ?? (e.key === 'Tab' ? n + (e.shiftKey ? -1 : 1) : null);
+    e.stopPropagation();
+    if (e.key === 'Escape') { e.preventDefault(); closePick(true); } else if (to !== null) { e.preventDefault(); items.at(to % items.length).focus(); }
+  });
+  // 大小與位置:先放在按下點的下方或上方(不蓋住那一點);上下都太矮(手機橫放)就放旁邊,再不行就佔滿地圖框
+  const w = Math.min(280, b.width - pad * 2), below = b.height - py - gap - pad, above = py - gap - pad, side = Math.max(px, b.width - px) - gap - pad;
+  const tall = Math.max(below, above), useSide = tall < 140 && side >= 180, full = tall < 140 && !useSide;
+  const ww = useSide ? Math.min(w, side) : w, mh = useSide || full ? b.height - pad * 2 : tall;
+  m.style.width = `${ww}px`; m.style.maxHeight = `${mh}px`;
+  box.append(m);
+  const h = m.offsetHeight, fit = (v, size, max) => Math.max(pad, Math.min(v, max - size - pad));
+  m.style.left = `${useSide ? (b.width - px >= px ? px + gap : px - gap - ww) : fit(px - ww / 2, ww, b.width)}px`;
+  m.style.top = `${useSide || full ? fit(py - h / 2, h, b.height) : below >= h || below >= above ? py + gap : py - gap - h}px`;
+  pickMenu = m; pickKey = from.dataset.k;
+  m.firstChild.focus({ preventScroll: true });
+}
+svg.addEventListener('click', (e) => {
+  const g = e.target.closest('[data-k]');
+  if (!g || dragged || direct) return;
+  const list = marksAt(e.clientX, e.clientY, g); // 程式送的點擊沒有座標(0,0),那裡沒有標記 ⇒ 照 act() 直接開
+  if (list.length > 1) { e.stopPropagation(); openPick(list, e.clientX, e.clientY, g); }
+}, true);
+// 選單開著時按外面:只關選單;按的是地圖,同一下的 click 也吃掉,不會又開別的標記或換政權填色
+// swallow:要吃掉的那一下 click 的期限(毫秒時間)。只認主指標、主按鍵;放開後 500ms 內沒有 click、被取消,或下一次按下,都作廢
+document.addEventListener('pointerdown', (e) => {
+  swallow = 0;
+  if (!pickMenu || pickMenu.contains(e.target)) return;
+  if (svg.contains(e.target) && e.isPrimary && e.button === 0) swallow = Infinity;
+  closePick();
+}, true);
+document.addEventListener('pointerup', (e) => { if (swallow && e.isPrimary) swallow = performance.now() + 500; }, true);
+document.addEventListener('pointercancel', () => { swallow = 0; }, true);
+document.addEventListener('click', (e) => {
+  const eat = performance.now() < swallow || (pickMenu && !direct); // 讀屏、程式送的 click 前面沒有 pointerdown:選單還開著就一樣只關選單
+  swallow = 0;
+  if (!eat || !svg.contains(e.target)) return;
+  closePick(); e.preventDefault(); e.stopPropagation();
+}, true);
+box.addEventListener('wheel', () => closePick());
 const lp = $('m-layer-panel');
 for (const k of Object.keys(st.layers)) { st.layers[k] = layerOn(k); lp.querySelector(`[data-layer="${k}"]`).checked = st.layers[k]; }
 $('m-layers').addEventListener('click', () => { const open = lp.hidden; lp.hidden = !open; $('m-layers').setAttribute('aria-expanded', String(open)); });

@@ -1,12 +1,12 @@
-import { initPage } from '../shared/page.js?v=cf90a43';
-import { escapeHTML } from '../shared/terms.js?v=cf90a43';
-import { WORDS } from './words-data.js?v=cf90a43';
-import { COMICS } from './comics.js?v=cf90a43';
-import { STORIES } from './history.js?v=cf90a43';
-import { TOPIC_LABELS } from './categories.js?v=cf90a43';
-import { ZHUYIN } from './zhuyin.js?v=cf90a43';
-import { zhuyinHTML } from './comic-view.js?v=cf90a43';
-import { PAGE_SIZE, eraOf, idiomURL, filterWords, visibleWords, readFilterParams, filterSearch } from './list.js?v=cf90a43';
+import { initPage } from '../shared/page.js?v=77888cf';
+import { escapeHTML } from '../shared/terms.js?v=77888cf';
+import { WORDS } from './words-data.js?v=77888cf';
+import { COMICS } from './comics.js?v=77888cf';
+import { STORIES } from './history.js?v=77888cf';
+import { TOPIC_LABELS } from './categories.js?v=77888cf';
+import { ZHUYIN } from './zhuyin.js?v=77888cf';
+import { zhuyinHTML } from './comic-view.js?v=77888cf';
+import { PAGE_SIZE, eraOf, idiomURL, filterWords, visibleWords, readFilterParams, filterSearch } from './list.js?v=77888cf';
 
 initPage();
 const app = document.getElementById('app');
